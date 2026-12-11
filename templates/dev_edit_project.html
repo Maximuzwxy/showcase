@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('dev.edit') }} · {{ project.title }}{% endblock %}
+
+{% block content %}
+<main class="wrap">
+
+  <div class="page-head">
+    <div>
+      <h1>{{ t('dev.edit_title') }}</h1>
+      <p class="page-sub">{{ t('dev.edit_hint') }}</p>
+    </div>
+  </div>
+
+  <form class="panel form" method="post" enctype="multipart/form-data">
+    <div class="form-grid">
+      <label class="field">
+        <span>{{ t('dev.name') }}</span>
+        <input type="text" name="title" required maxlength="60" value="{{ project.title }}">
+      </label>
+      <label class="field">
+        <span>{{ t('dev.slug') }}</span>
+        {% if slug_locked %}
+          <input type="text" value="{{ project.slug }}" disabled>
+          <small>{{ t('dev.slug_locked') }}</small>
+        {% else %}
+          <input type="text" name="slug" required pattern="[a-z0-9-]{3,20}" maxlength="20" value="{{ project.slug }}">
+          <small>{{ t('dev.slug_hint') }}</small>
+        {% endif %}
+      </label>
+    </div>
+
+    <label class="field">
+      <span>{{ t('dev.summary') }}</span>
+      <input type="text" name="summary" maxlength="140" value="{{ project.summary }}">
+    </label>
+
+    <label class="field">
+      <span>{{ t('dev.description') }}</span>
+      <textarea name="description" rows="6">{{ project.description }}</textarea>
+    </label>
+
+    <div class="form-grid">
+      <label class="field">
+        <span>{{ t('dev.repo') }}</span>
+        <input type="url" name="repo_url" value="{{ project.repo_url }}" placeholder="https://github.com/user/repo">
+      </label>
+      <label class="field">
+        <span>{{ t('dev.branch') }}</span>
+        <input type="text" name="branch" value="{{ project.branch or 'main' }}">
+      </label>
+    </div>
+
+    <label class="field">
+      <span>{{ t('dev.cover') }}</span>
+      {% if project.cover %}
+      <img class="cover-preview" src="{{ url_for('static', filename=project.cover) }}" alt="{{ project.title }}">
+      {% endif %}
+      <input type="file" name="cover" accept="image/png,image/jpeg,image/webp,image/gif">
+      <small>{{ t('dev.cover_hint') }}</small>
+    </label>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">{{ t('admin.save') }}</button>
+      <a class="ghost-btn" href="{{ url_for('dev_project', pid=project.id) }}">{{ t('common.cancel') }}</a>
+    </div>
+  </form>
+
+</main>
+{% endblock %}

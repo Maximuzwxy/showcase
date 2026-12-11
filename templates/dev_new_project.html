@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('dev.new') }} · {{ t('site.name') }}{% endblock %}
+
+{% block content %}
+<main class="wrap">
+
+  <a class="back-link" href="{{ url_for('dev_projects') }}">← {{ t('dev.title') }}</a>
+
+  <div class="page-head">
+    <h1>{{ t('dev.new') }}</h1>
+    <p class="page-sub">{{ t('dev.new_hint') }}</p>
+  </div>
+
+  <div class="split">
+    <form class="panel form" method="post" enctype="multipart/form-data">
+      <div class="form-grid">
+        <label class="field">
+          <span>{{ t('dev.name') }}</span>
+          <input type="text" name="title" required maxlength="60">
+        </label>
+        <label class="field">
+          <span>{{ t('dev.slug') }}</span>
+          <input type="text" name="slug" required pattern="[a-z0-9-]{3,20}" maxlength="20">
+          <small>{{ t('dev.slug_hint') }}</small>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>{{ t('dev.summary') }}</span>
+        <input type="text" name="summary" maxlength="140">
+      </label>
+
+      <label class="field">
+        <span>{{ t('dev.description') }}</span>
+        <textarea name="description" rows="5"></textarea>
+      </label>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>{{ t('dev.repo') }}</span>
+          <input type="url" name="repo_url" placeholder="https://github.com/user/repo" required>
+        </label>
+        <label class="field">
+          <span>{{ t('dev.branch') }}</span>
+          <input type="text" name="branch" value="main">
+        </label>
+      </div>
+
+      <label class="field">
+        <span>{{ t('dev.cover') }}</span>
+        <input type="file" name="cover" accept="image/png,image/jpeg,image/webp,image/gif">
+        <small>{{ t('dev.cover_hint') }}</small>
+      </label>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">{{ t('dev.create') }}</button>
+        <a class="ghost-btn" href="{{ url_for('dev_projects') }}">{{ t('common.cancel') }}</a>
+      </div>
+    </form>
+
+    <aside class="panel aside-note">
+      <h3>{{ t('deploy.title') }}</h3>
+      <ol class="plain-list">
+        {% for key in deploy_steps %}
+          <li>{{ t('deploy.' + key) }}</li>
+        {% endfor %}
+      </ol>
+      <pre class="code">app.py
+requirements.txt
+templates/
+static/
+data/</pre>
+    </aside>
+  </div>
+
+</main>
+{% endblock %}

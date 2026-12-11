@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('dev.title') }} · {{ t('site.name') }}{% endblock %}
+
+{% block content %}
+<main class="wrap">
+
+  <div class="page-head">
+    <div>
+      <h1>{{ t('dev.title') }}</h1>
+      <p class="page-sub">{{ t('dev.new_hint') }}</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('dev_new_project') }}">＋ {{ t('dev.new') }}</a>
+  </div>
+
+  {% if projects %}
+  <div class="rows">
+    {% for p in projects %}
+    <div class="row-card">
+      <div class="row-main">
+        <div class="row-title">
+          <a href="{{ url_for('dev_project', pid=p.id) }}">{{ p.title }}</a>
+          <span class="badge {{ p.status|status_class }}">{{ t('status.' + p.status) }}</span>
+        </div>
+        <div class="row-meta">
+          <span class="mono">{{ project_url(p)|replace('https://', '') }}</span>
+          {% if not p.repo_url %}<span>{{ t('dev.manual') }}</span>{% endif %}
+          <span class="mono">{{ p.last_commit or '—' }}</span>
+          <span>{{ deployments[p.id].created_at if deployments[p.id] else t('dev.never') }}</span>
+          {% if msg_counts[p.id] %}<span class="msg-chip">{{ t('project.message_title') }} {{ msg_counts[p.id] }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="row-actions">
+        {% if p.status == 'online' %}
+          <a class="ghost-btn" href="{{ project_url(p) }}" target="_blank" rel="noopener">{{ t('dev.view_site') }}</a>
+        {% endif %}
+        <a class="ghost-btn" href="{{ url_for('dev_project', pid=p.id) }}">{{ t('dev.detail') }}</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">{{ t('dev.no_project') }}</p>
+  {% endif %}
+
+</main>
+{% endblock %}

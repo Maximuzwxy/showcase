@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.title }} · {{ t('dev.title') }}{% endblock %}
+
+{% block content %}
+<main class="wrap dev-page">
+
+  <header class="dev-head">
+    <div class="dev-head-main">
+      <h1>{{ project.title }}
+        <span class="badge {{ 'info' if active else project.status|status_class }}" data-project-badge
+        >{{ t('deploy.running') if active else t('status.' + project.status) }}</span>
+      </h1>
+      <p class="dev-url mono">{{ project_url(project)|replace('https://', '') }}</p>
+    </div>
+
+    <div class="dev-actions">
+      <a class="btn btn-primary" href="{{ url_for('dev_edit_project', pid=project.id) }}">{{ t('dev.edit') }}</a>
+      <a class="btn" href="{{ project_url(project) }}" target="_blank" rel="noopener"
+         data-visit {% if project.status != 'online' %}hidden{% endif %}>{{ t('dev.view_site') }}</a>
+      {% if project.repo_url and project.status in ('approved', 'online', 'failed', 'offline') %}
+      <form method="post" action="{{ url_for('deploy', pid=project.id) }}">
+        <button class="btn" type="submit" data-deploy-btn {% if active %}disabled{% endif %}>
+          {{ t('dev.deploying') if active else (t('dev.redeploy') if project.last_commit else t('dev.deploy')) }}
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </header>
+
+  <section class="dev-body">
+    <figure class="detail-cover">
+      {% if project.cover %}
+        <img src="{{ url_for('static', filename=project.cover) }}" alt="{{ project.title }}">
+      {% else %}
+        <span>{{ project.title[0] }}</span>
+      {% endif %}
+    </figure>
+
+    <div class="dev-info">
+      {% if project.summary %}
+      <p class="detail-summary">{{ project.summary }}</p>
+      {% endif %}
+
+      <div class="detail-meta-line">
+        <span class="detail-author">{{ user.nickname }}</span>
+        <span>{{ t('project.updated') }} {{ project.updated_at }}</span>
+        <span>{{ t('project.views') }} {{ project.get('views', 0) }}</span>
+        <span>{{ t('project.likes') }} {{ project.get('likes', 0) }}</span>
+      </div>
+
+      {% if project.description %}
+      <div class="dev-features">
+        <h2 class="detail-h2">{{ t('project.features') }}</h2>
+        {% for para in project.description.split('\n') %}
+          {% if para.strip() %}<p>{{ para }}</p>{% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <div class="kv">
+    <div><span>{{ t('dev.repo') }}</span><b class="mono">{{ project.repo_url or t('dev.manual') }}</b></div>
+    <div><span>{{ t('dev.branch') }}</span><b class="mono">{{ project.branch or '—' }}</b></div>
+    <div><span>commit</span><b class="mono">{{ project.last_commit or '—' }}</b></div>
+    <div><span>port</span><b class="mono">{{ project.port or '—' }}</b></div>
+  </div>
+
+  {% if not project.repo_url %}
+  <p class="note">{{ t('dev.manual_note') }}</p>
+  {% endif %}
+
+  {% if project.repo_url %}
+  {% set latest = deployments[0] if deployments else None %}
+  <section class="panel deploy-panel"
+           {% if latest %}data-poll="{{ url_for('deploy_api', did=latest.id) }}"{% endif %}>
+    <div class="deploy-head">
+      <h2>{{ t('deploy.title') }}</h2>
+      <span class="deploy-state {{ latest.status|status_class if latest else 'muted' }}" data-state>
+        {% if latest %}
+          {{ t('deploy.done') if latest.status == 'success' else (t('deploy.failed') if latest.status == 'failed' else t('deploy.running')) }}
+        {% else %}
+          {{ t('deploy.waiting') }}
+        {% endif %}
+      </span>
+    </div>
+
+    <div class="progress"><div class="progress-fill" data-progress style="width: {{ latest.progress if latest else 0 }}%"></div></div>
+
+    <ol class="steps" data-steps>
+      {% for key in deploy_steps %}
+        <li data-step="{{ key }}" class="{% if latest and latest.status == 'success' %}done{% elif latest and latest.current == key %}running{% endif %}">
+          <span class="dot"></span>
+          <span>{{ t('deploy.' + key) }}</span>
+        </li>
+      {% endfor %}
+    </ol>
+
+    <pre class="log" data-log>{% if latest %}{% for entry in latest.logs_text %}[{{ entry.time }}] {{ entry.text }}
+{% endfor %}{% endif %}</pre>
+  </section>
+
+  {% if deployments|length > 1 %}
+  <section class="panel">
+    <h2 class="panel-title">{{ t('deploy.title') }}</h2>
+    <table class="table">
+      <thead><tr><th>ID</th><th>{{ t('dev.status') }}</th><th>{{ t('admin.updated') }}</th><th>{{ t('deploy.log') }}</th></tr></thead>
+      <tbody>
+        {% for d in deployments %}
+        <tr>
+          <td class="mono">{{ d.id }}</td>
+          <td><span class="badge {{ 'ok' if d.status == 'success' else ('danger' if d.status == 'failed' else 'info') }}">{{ d.status }}</span></td>
+          <td class="mono">{{ d.created_at }}</td>
+          <td><a class="ghost-btn" href="{{ url_for('deployment_detail', did=d.id) }}">{{ t('deploy.view') }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+  {% endif %}
+
+  <section class="panel" id="messages">
+    <h2 class="panel-title">{{ t('project.message_title') }} · {{ msg_total }}</h2>
+    {% if messages %}
+    <ol class="msg-list">
+      {% for m in messages %}
+      <li class="msg-item">
+        <div class="msg-item-head">
+          <b>{{ m.name or t('project.message_anon') }}</b>
+          <span class="mono">{{ m.created_at }}</span>
+        </div>
+        <p>{{ m.body }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+    {% if msg_pages > 1 %}
+    <nav class="pager pager-tight">
+      {% for n in range(1, msg_pages + 1) %}
+        {% if n == msg_page %}
+          <span class="is-active">{{ n }}</span>
+        {% else %}
+          <a href="{{ url_for('dev_project', pid=project.id, mp=n) }}#messages">{{ n }}</a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <p class="note">{{ t('project.message_empty') }}</p>
+    {% endif %}
+  </section>
+
+</main>
+{% endblock %}

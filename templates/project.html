@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.title }} · {{ t('site.name') }}{% endblock %}
+
+{% block content %}
+<main class="detail-shell">
+
+  <article class="detail-grid">
+
+    <figure class="detail-cover">
+      {% if project.cover %}
+        <img src="{{ url_for('static', filename=project.cover) }}" alt="{{ project.title }}">
+      {% else %}
+        <span>{{ project.title[0] }}</span>
+      {% endif %}
+    </figure>
+
+    {% if project.description %}
+    <section class="detail-features">
+      <h2 class="detail-h2">{{ t('project.features') }}</h2>
+      {% for para in project.description.split('\n') %}
+        {% if para.strip() %}<p>{{ para }}</p>{% endif %}
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="detail-right">
+      <h1>{{ project.title }}
+        {% if project.status not in ('online', 'approved') %}
+          <span class="badge {{ project.status|status_class }}">{{ t('status.' + project.status) }}</span>
+        {% endif %}
+      </h1>
+      <p class="detail-summary">{{ project.summary }}</p>
+
+      <div class="detail-meta-line">
+        <span class="detail-author">{{ owner.nickname if owner else '—' }}</span>
+        <span class="detail-updated">{{ t('project.updated') }} {{ project.updated_at }}</span>
+        <span class="detail-updated">{{ t('project.views') }} {{ project.get('views', 0) }}</span>
+      </div>
+
+      <div class="detail-actions">
+        {% if project.status == 'online' %}
+        <a class="btn btn-primary" href="{{ project_url(project) }}" target="_blank" rel="noopener">
+          {{ t('common.visit') }}
+        </a>
+        {% endif %}
+        <button class="like-btn" type="button"
+                data-like-url="{{ url_for('like_project', pid=project.id) }}"
+                data-like-key="{{ project.slug }}"
+                data-liked-text="{{ t('project.liked') }}">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5S1.5 9.6 1.5 5.6A3.4 3.4 0 0 1 8 3.7a3.4 3.4 0 0 1 6.5 1.9c0 4-6.5 7.9-6.5 7.9Z"/></svg>
+          <span class="like-count">{{ project.get('likes', 0) }}</span>
+          <span class="like-label">{{ t('project.like_action') }}</span>
+        </button>
+      </div>
+
+      {% if not is_owner %}
+      <details class="msg-drawer">
+        <summary>{{ t('project.message_action') }}</summary>
+        <form class="msg-form" method="post" action="{{ url_for('post_message', slug=project.slug) }}">
+          <input class="msg-input" type="text" name="name" maxlength="30"
+                 placeholder="{{ t('project.message_name') }}">
+          <textarea class="msg-input" name="body" rows="3" maxlength="500" required
+                    placeholder="{{ t('project.message_body') }}"></textarea>
+          <div class="msg-foot">
+            <span class="msg-hint">{{ t('project.message_note') }}</span>
+            <button class="btn btn-primary" type="submit">{{ t('project.message_send') }}</button>
+          </div>
+        </form>
+      </details>
+      {% endif %}
+
+      <p class="note">
+        {% if project.status == 'online' %}{{ t('project.enter_note') }}
+        {% elif project.status == 'approved' %}{{ t('project.soon_note') }}
+        {% else %}{{ t('project.preview_note') }}{% endif %}
+      </p>
+
+      {% set logs = project.get('changelog', []) %}
+      {% if logs %}
+      <section class="changelog">
+        <h2 class="detail-h2">{{ t('project.changelog') }}</h2>
+        <ol class="log-list">
+          {% for c in logs %}
+          <li class="log-item">
+            <div class="log-head"><b>{{ c.version }}</b><span>{{ c.date }}</span></div>
+            {% if c.notes %}<p class="log-note">{{ c.notes }}</p>{% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+      </section>
+      {% endif %}
+
+      {% if is_owner %}
+      <section class="changelog" id="messages">
+        <h2 class="detail-h2">{{ t('project.message_title') }} · {{ msg_total }}</h2>
+        {% if messages %}
+        <ol class="log-list">
+          {% for m in messages %}
+          <li class="log-item">
+            <div class="log-head"><b>{{ m.name or t('project.message_anon') }}</b><span>{{ m.created_at }}</span></div>
+            <p class="log-note">{{ m.body }}</p>
+          </li>
+          {% endfor %}
+        </ol>
+        {% if msg_pages > 1 %}
+        <nav class="pager pager-tight">
+          {% for n in range(1, msg_pages + 1) %}
+            {% if n == msg_page %}
+              <span class="is-active">{{ n }}</span>
+            {% else %}
+              <a href="{{ url_for('project_detail', slug=project.slug, mp=n) }}#messages">{{ n }}</a>
+            {% endif %}
+          {% endfor %}
+        </nav>
+        {% endif %}
+        {% else %}
+        <p class="log-note">{{ t('project.message_empty') }}</p>
+        {% endif %}
+      </section>
+      {% endif %}
+    </section>
+
+  </article>
+
+</main>
+{% endblock %}

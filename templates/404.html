@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+<main class="wrap">
+  <section class="empty-page">
+    <p class="eyebrow">404</p>
+    <h1>{{ t('common.empty') }}</h1>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">{{ t('common.back') }}</a>
+  </section>
+</main>
+{% endblock %}

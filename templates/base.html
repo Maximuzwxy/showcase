@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="{{ 'en' if lang == 'en' else 'zh-CN' }}" data-theme="store">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{{ t('site.name') }}{% endblock %}</title>
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('pf-theme');
+    document.documentElement.dataset.theme = saved === 'brutal' ? 'brutal' : 'store';
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=7">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{{ url_for('index') }}">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="1.5" y="3.5" width="21" height="17"></rect>
+        <line x1="1.5" y1="13" x2="22.5" y2="13"></line>
+      </svg>
+      <span class="brand-text">{{ t('site.name') }}<em>{{ t('site.sub') }}</em></span>
+    </a>
+
+    <div class="bar-right">
+      {% if request.endpoint == 'index' %}
+      <form class="search" action="{{ url_for('index') }}" method="get">
+        <input type="search" name="q" value="{{ request.args.get('q', '') }}"
+               placeholder="{{ t('common.search') }}" aria-label="{{ t('common.search') }}">
+      </form>
+      {% endif %}
+      <a class="lang-switch" href="{{ url_for('set_lang', code=next_lang, next=(request.full_path.rstrip('?'))) }}">{{ t('nav.lang') }}</a>
+      {% if user and user.role == 'admin' %}
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="{{ t('theme.label') }}" title="{{ t('theme.label') }}">
+        <span class="theme-toggle-label" data-theme-label>A</span>
+      </button>
+      {% endif %}
+      {% if user %}
+        {% if user.role != 'admin' %}
+          <a class="bar-link" href="{{ url_for('dev_projects') }}">{{ t('nav.dev') }}</a>
+        {% endif %}
+        <a class="bar-link" href="{{ url_for('account') }}">{{ t('nav.password') }}</a>
+        <a class="bar-link" href="{{ url_for('logout') }}">{{ t('nav.logout') }}</a>
+      {% else %}
+        <a class="bar-link" href="{{ url_for('login') }}">{{ t('nav.login') }}</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="wrap">
+    <div class="flash-stack">
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+{% block footer %}
+{% if not (request.endpoint or '').startswith('admin') %}
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span>{{ t('site.footer') }}</span>
+    <span>{{ t('site.footer_note') }}</span>
+  </div>
+</footer>
+{% endif %}
+{% endblock %}
+
+<script src="{{ url_for('static', filename='app.js') }}?v=7"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

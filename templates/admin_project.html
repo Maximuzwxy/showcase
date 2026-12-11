@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.title }} · {{ t('admin.brand') }}{% endblock %}
+
+{% block content %}
+<main class="admin-shell">
+
+  <aside class="admin-nav">
+    <nav class="admin-nav-list">
+      <a class="admin-tab is-active" href="{{ url_for('admin_projects') }}"><span>{{ t('admin.nav_projects') }}</span></a>
+      <a class="admin-tab" href="{{ url_for('admin_accounts') }}"><span>{{ t('admin.nav_accounts') }}</span></a>
+      <a class="admin-tab" href="{{ url_for('admin_featured_page') }}"><span>{{ t('admin.nav_featured') }}</span></a>
+    </nav>
+  </aside>
+
+  <section class="admin-main">
+    <div class="admin-head">
+      <h2>{{ t('admin.info') }}</h2>
+      <a class="admin-back" href="{{ url_for('admin_projects') }}">{{ t('admin.nav_projects') }}</a>
+    </div>
+
+    <div class="panel">
+      <div class="detail-title-row">
+        <h3 class="panel-title">{{ project.title }}</h3>
+        <div class="cell-actions">
+          <span class="badge {{ project.status|status_class }}">{{ t('status.' + project.status) }}</span>
+          {% if project.status == 'pending' %}
+            <form method="post" action="{{ url_for('admin_project_action', pid=project.id, action='approve') }}">
+              <button class="ghost-btn" type="submit">{{ t('admin.approve') }}</button>
+            </form>
+          {% endif %}
+          {% if project.status == 'online' %}
+            <form method="post" action="{{ url_for('admin_project_action', pid=project.id, action='offline') }}">
+              <button class="ghost-btn" type="submit">{{ t('admin.offline') }}</button>
+            </form>
+          {% endif %}
+          {% if project.status in ('approved', 'offline') %}
+            <form method="post" action="{{ url_for('admin_project_action', pid=project.id, action='online') }}">
+              <button class="ghost-btn" type="submit">{{ t('admin.online') }}</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="kv admin-kv">
+        <div><span>{{ t('admin.slug') }}</span><b>{{ project.slug }}</b></div>
+        <div><span>{{ t('admin.owner') }}</span><b>{{ owner.nickname if owner else '—' }}</b></div>
+        <div><span>{{ t('admin.featured') }}</span><b>{{ project.featured_rank or '—' }}</b></div>
+        <div><span>{{ t('project.updated') }}</span><b>{{ project.updated_at }}</b></div>
+      </div>
+
+      {% if project.summary or project.description %}
+      <p class="detail-summary admin-project-summary">{{ project.summary }}</p>
+      {% if project.description %}<p class="detail-desc">{{ project.description }}</p>{% endif %}
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <h3 class="panel-title">{{ t('admin.project_deployments') }}</h3>
+      {% if deployments %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>{{ t('dev.status') }}</th>
+            <th>{{ t('deploy.started') }}</th>
+            <th>{{ t('deploy.log') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in deployments %}
+          <tr>
+            <td class="mono">{{ d.id }}</td>
+            <td><span class="badge {{ 'ok' if d.status == 'success' else ('danger' if d.status == 'failed' else 'info') }}">{{ d.status }}</span></td>
+            <td class="mono">{{ d.created_at }}</td>
+            <td><a class="ghost-btn" href="{{ url_for('deployment_detail', did=d.id) }}">{{ t('deploy.view') }}</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">{{ t('admin.no_deployments') }}</p>
+      {% endif %}
+    </div>
+
+  </section>
+</main>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('deploy.detail') }} · {{ project.title }}{% endblock %}
+
+{% block content %}
+<main class="wrap" data-poll="{{ url_for('deploy_api', did=dep.id) }}">
+
+  <a class="back-link" href="{{ url_for('dev_project', pid=project.id) }}">← {{ project.title }}</a>
+
+  <div class="page-head">
+    <div>
+      <h1>{{ t('deploy.detail') }}
+        <span class="badge {{ 'ok' if dep.status == 'success' else ('danger' if dep.status == 'failed' else 'info') }}" data-state>
+          {{ t('deploy.done') if dep.status == 'success' else (t('deploy.failed') if dep.status == 'failed' else t('deploy.running')) }}
+        </span>
+      </h1>
+      <p class="page-sub mono">{{ dep.id }}</p>
+    </div>
+  </div>
+
+  <div class="kv">
+    <div><span>{{ t('deploy.project') }}</span><b>{{ project.title }}</b></div>
+    <div><span>commit</span><b class="mono">{{ commit or '—' }}</b></div>
+    <div><span>{{ t('admin.runner') }}</span><b class="mono">{{ project.runner or '—' }}</b></div>
+    <div><span>{{ t('admin.port') }}</span><b class="mono">{{ project.port or '—' }}</b></div>
+    <div><span>{{ t('deploy.started') }}</span><b class="mono">{{ dep.created_at }}</b></div>
+    <div><span>{{ t('deploy.finished') }}</span><b class="mono">{{ dep.finished_at or '—' }}</b></div>
+  </div>
+
+  <section class="panel">
+    <h2 class="panel-title">{{ t('deploy.title') }}</h2>
+    <ol class="steps">
+      {% for key in steps %}
+      <li class="{{ states[key] }}" data-step="{{ key }}">
+        <span class="dot"></span>
+        <span>{{ t('deploy.' + key) }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">{{ t('deploy.log') }}</h2>
+    <pre class="log" data-log>{% for e in logs %}[{{ e.time }}] {{ e.text }}
+{% else %}{{ t('deploy.no_logs') }}{% endfor %}</pre>
+  </section>
+
+</main>
+{% endblock %}

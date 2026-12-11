@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('admin.brand') }} · {{ t('site.name') }}{% endblock %}
+
+{% block content %}
+<main class="admin-shell">
+
+  <aside class="admin-nav">
+    <nav class="admin-nav-list">
+      <a class="admin-tab {{ 'is-active' if tab == 'projects' }}" href="{{ url_for('admin_projects') }}">
+        <span>{{ t('admin.nav_projects') }}</span>
+        <span class="admin-count">{{ project_total }}</span>
+      </a>
+      <a class="admin-tab {{ 'is-active' if tab == 'accounts' }}" href="{{ url_for('admin_accounts') }}">
+        <span>{{ t('admin.nav_accounts') }}</span>
+        <span class="admin-count">{{ users|length }}</span>
+      </a>
+      <a class="admin-tab {{ 'is-active' if tab == 'featured' }}" href="{{ url_for('admin_featured_page') }}">
+        <span>{{ t('admin.nav_featured') }}</span>
+      </a>
+    </nav>
+  </aside>
+
+  <section class="admin-main">
+
+    {% if tab == 'projects' %}
+    <div class="admin-head">
+      <h2>{{ t('admin.nav_projects') }}</h2>
+      <nav class="sort-tabs">
+        {% for key, label in [('', t('admin.sort_default')), ('author', t('admin.sort_author')),
+                              ('views', t('admin.sort_views')), ('likes', t('admin.sort_likes'))] %}
+        <a class="sort-tab {{ 'is-active' if sort == key }}"
+           href="{{ url_for('admin_projects', status=status_filter or None, sort=key or None) }}">{{ label }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+
+    <div class="panel">
+      <table class="table table-fixed">
+        <colgroup>
+          <col style="width: 32%">
+          <col style="width: 13%">
+          <col style="width: 11%">
+          <col style="width: 9%">
+          <col style="width: 9%">
+          <col style="width: 26%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>{{ t('admin.project') }}</th>
+            <th>{{ t('admin.owner') }}</th>
+            <th>{{ t('dev.status') }}</th>
+            <th>{{ t('admin.views') }}</th>
+            <th>{{ t('admin.likes') }}</th>
+            <th>{{ t('admin.actions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in projects %}
+          <tr>
+            <td>
+              <a class="cell-title" href="{{ url_for('admin_project_detail', pid=p.id) }}">{{ p.title }}</a>
+              <div class="mono cell-sub">{{ project_url(p)|replace('https://', '') }}</div>
+            </td>
+            <td class="mono">{{ owners.get(p.owner_id, '—') }}</td>
+            <td><span class="badge {{ p.status|status_class }}">{{ t('status.' + p.status) }}</span></td>
+            <td class="mono">{{ p.views }}</td>
+            <td class="mono">{{ p.likes }}</td>
+            <td>
+              <div class="cell-actions">
+                <a class="ghost-btn" href="{{ url_for('admin_project_detail', pid=p.id) }}">{{ t('admin.detail') }}</a>
+                {% if p.status == 'pending' %}
+                  <form method="post" action="{{ url_for('admin_project_action', pid=p.id, action='approve') }}">
+                    <button class="ghost-btn" type="submit">{{ t('admin.approve') }}</button>
+                  </form>
+                {% endif %}
+                {% if p.status == 'online' %}
+                  <form method="post" action="{{ url_for('admin_project_action', pid=p.id, action='offline') }}">
+                    <button class="ghost-btn" type="submit">{{ t('admin.offline') }}</button>
+                  </form>
+                {% endif %}
+                {% if p.status in ('approved', 'offline') %}
+                  <form method="post" action="{{ url_for('admin_project_action', pid=p.id, action='online') }}">
+                    <button class="ghost-btn" type="submit">{{ t('admin.online') }}</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if project_pages > 1 %}
+    <nav class="pager">
+      {% for n in range(1, project_pages + 1) %}
+        {% if n == project_page %}
+          <span class="is-active">{{ n }}</span>
+        {% else %}
+          <a href="{{ url_for('admin_projects', page=n, status=status_filter or None, sort=sort or None) }}">{{ n }}</a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+    {% endif %}
+
+    {% elif tab == 'accounts' %}
+    <div class="admin-head">
+      <h2>{{ t('admin.nav_accounts') }}</h2>
+    </div>
+
+    <div class="panel">
+      <table class="table">
+        <thead>
+          <tr><th>{{ t('admin.nickname') }}</th><th>{{ t('admin.username') }}</th><th>{{ t('admin.role') }}</th><th>{{ t('dev.status') }}</th><th>{{ t('admin.updated') }}</th><th>{{ t('admin.actions') }}</th></tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>{{ u.nickname }}</td>
+            <td class="mono">{{ u.username }}</td>
+            <td>{{ u.role }}</td>
+            <td><span class="badge {{ 'ok' if u.status == 'active' else 'muted' }}">{{ u.status }}</span></td>
+            <td class="mono">{{ u.created_at }}</td>
+            <td>
+              <div class="cell-actions">
+                <form method="post" action="{{ url_for('admin_user_action', uid=u.id, action='reset') }}">
+                  <button class="ghost-btn" type="submit">{{ t('admin.reset') }}</button>
+                </form>
+                {% if u.id != user.id %}
+                <form method="post" action="{{ url_for('admin_user_action', uid=u.id, action='disable' if u.status == 'active' else 'enable') }}">
+                  <button class="ghost-btn" type="submit">{{ t('admin.disable') if u.status == 'active' else t('admin.enable') }}</button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="empty">{{ t('admin.no_users') }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="admin-note">{{ t('admin.reset_hint') }}</p>
+    </div>
+
+    <div class="panel">
+      <h3 class="panel-title">{{ t('admin.new_user') }}</h3>
+      <form class="inline-form" method="post" action="{{ url_for('admin_create_user') }}">
+        <input type="text" name="username" placeholder="{{ t('admin.username') }}" required>
+        <input type="text" name="password" placeholder="{{ t('admin.password') }}" required>
+        <input type="text" name="nickname" placeholder="{{ t('admin.nickname') }}（{{ t('admin.nickname_hint') }}）" maxlength="20">
+        <select name="role">
+          <option value="dev">dev</option>
+          <option value="admin">admin</option>
+        </select>
+        <button class="btn btn-primary" type="submit">{{ t('admin.create') }}</button>
+      </form>
+    </div>
+
+    {% elif tab == 'featured' %}
+    <div class="admin-head">
+      <h2>{{ t('admin.nav_featured') }}</h2>
+      <span class="mono">{{ t('admin.featured_used', n=slots_used) }}</span>
+    </div>
+
+    <div class="panel">
+      <div class="slot-list">
+        {% for n in range(1, 7) %}
+        {% set current = all_projects|selectattr('featured_rank', 'equalto', n)|list|first %}
+        <div class="slot-row">
+          <span class="slot-no">{{ '%02d'|format(n) }}</span>
+          <span class="slot-info">
+            {% if current %}
+            <span class="slot-title">{{ current.title }}</span>
+            {% else %}
+            <span class="slot-empty">{{ t('admin.slot_empty') }}</span>
+            {% endif %}
+          </span>
+          {% if current %}
+          <form method="post" action="{{ url_for('admin_featured_clear', slot=n) }}">
+            <button class="ghost-btn" type="submit">{{ t('admin.remove') }}</button>
+          </form>
+          {% else %}
+          <button class="ghost-btn" type="button" data-slot-open="{{ n }}">{{ t('admin.add') }}</button>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <dialog class="picker" id="featured-picker" data-fill-base="{{ url_for('admin_featured_fill', slot=0) }}">
+      <form class="picker-form" method="post" action="{{ url_for('admin_featured_fill', slot=1) }}">
+        <input type="hidden" name="pid" value="">
+        <div class="picker-head">
+          <strong>{{ t('admin.pick_title') }}</strong>
+          <button class="ghost-btn" type="button" data-slot-close>{{ t('admin.close') }}</button>
+        </div>
+        <input class="picker-search" type="search" placeholder="{{ t('admin.search_name') }}" autocomplete="off">
+        <div class="picker-list">
+          {% for p in candidates %}
+          <button class="picker-item" type="button" data-pid="{{ p.id }}" data-title="{{ p.title|lower }}">
+            <span class="picker-item-title">{{ p.title }}</span>
+            <span class="mono">{{ owners.get(p.owner_id, '—') }}</span>
+          </button>
+          {% endfor %}
+        </div>
+        <p class="admin-note picker-empty" hidden>{{ t('admin.no_candidates') }}</p>
+      </form>
+    </dialog>
+    {% endif %}
+
+  </section>
+</main>
+{% endblock %}

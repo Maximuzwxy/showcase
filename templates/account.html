@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('account.title') }} · {{ t('site.name') }}{% endblock %}
+
+{% block content %}
+<main class="wrap page account-page">
+  <p class="account-id">{{ t('account.id') }} <b>{{ g.user.username }}</b></p>
+
+  <form class="account-form" method="post" action="{{ url_for('account_nickname') }}">
+    <div class="account-field">
+      <span>{{ t('account.nickname') }}</span>
+      <input type="text" name="nickname" value="{{ g.user.nickname }}" maxlength="20" required>
+      <button class="btn btn-primary" type="submit">{{ t('account.save') }}</button>
+    </div>
+  </form>
+
+  <section class="account-section">
+    <p class="account-section-title">{{ t('account.change_password') }}</p>
+    <form class="account-form account-form-plain" method="post" action="{{ url_for('change_password') }}">
+      <div class="account-field">
+        <span>{{ t('account.old') }}</span>
+        <input type="password" name="old_password" autocomplete="current-password" required>
+      </div>
+      <div class="account-field">
+        <span>{{ t('account.new') }}</span>
+        <input type="password" name="new_password" autocomplete="new-password" minlength="6" required>
+      </div>
+      <div class="account-field">
+        <span>{{ t('account.confirm') }}</span>
+        <input type="password" name="confirm_password" autocomplete="new-password" minlength="6" required>
+      </div>
+      <div class="account-field is-submit">
+        <button class="btn btn-primary" type="submit">{{ t('account.submit') }}</button>
+      </div>
+    </form>
+  </section>
+</main>
+{% endblock %}

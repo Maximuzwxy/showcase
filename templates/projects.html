@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('projects.title') }} · {{ t('site.name') }}{% endblock %}
+
+{% block content %}
+<main class="page">
+
+  <p class="count-line">{{ t('projects.count', n=total) }}</p>
+
+  {% if projects %}
+  <div class="entry-list">
+    {% for p in projects %}
+    <a class="entry" href="{{ url_for('project_detail', slug=p.slug) }}">
+      <span class="e-idx">{{ '%02d'|format((page - 1) * 10 + loop.index) }}</span>
+      <span class="e-thumb">
+        {% if p.cover %}
+          <img src="{{ url_for('static', filename=p.cover) }}" alt="{{ p.title }}">
+        {% else %}
+          <em>{{ p.title[0] }}</em>
+        {% endif %}
+      </span>
+      <span class="e-title">{{ p.title }}{% if p.status != 'online' %} <span class="e-soon">{{ t('project.soon') }}</span>{% endif %}</span>
+      <span class="e-author">{{ owners.get(p.owner_id, '—') }}</span>
+      <span class="e-stat">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8s2.6-4.5 7-4.5S15 8 15 8s-2.6 4.5-7 4.5S1 8 1 8Z"/><circle cx="8" cy="8" r="1.8"/></svg>
+        {{ p.get('views', 0) }}
+      </span>
+      <span class="e-stat">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5S1.5 9.6 1.5 5.6A3.4 3.4 0 0 1 8 3.7a3.4 3.4 0 0 1 6.5 1.9c0 4-6.5 7.9-6.5 7.9Z"/></svg>
+        {{ p.get('likes', 0) }}
+      </span>
+      <span class="e-date">{{ p.updated_at }}</span>
+      <span class="e-go">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">{{ t('common.empty') }}</p>
+  {% endif %}
+
+  {% if pages > 1 %}
+  <nav class="pager">
+    {% if page > 1 %}
+      <a href="{{ url_for('projects_all', page=page-1) }}">{{ t('pager.prev') }}</a>
+    {% else %}
+      <span class="disabled">{{ t('pager.prev') }}</span>
+    {% endif %}
+    {% for n in range(1, pages + 1) %}
+      {% if n == page %}
+        <span class="is-active">{{ n }}</span>
+      {% else %}
+        <a href="{{ url_for('projects_all', page=n) }}">{{ n }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if page < pages %}
+      <a href="{{ url_for('projects_all', page=page+1) }}">{{ t('pager.next') }}</a>
+    {% else %}
+      <span class="disabled">{{ t('pager.next') }}</span>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+</main>
+{% endblock %}
