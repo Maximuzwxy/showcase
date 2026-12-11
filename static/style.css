@@ -762,12 +762,12 @@ html[data-theme="brutal"] .msg-input { border: 2px solid var(--line); border-rad
   justify-content: space-between;
   gap: 24px;
   flex-wrap: wrap;
-  padding: 26px 0 22px;
+  padding: 20px 0 16px;
   border-bottom: 1px solid var(--line);
   margin-bottom: 24px;
 }
 
-.page-head h1 { font-size: 32px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.page-head h1 { font-size: 32px; line-height: 1.2; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .page-sub { font-size: 13px; color: var(--muted); margin-top: 6px; max-width: 46em; }
 .page-actions { display: flex; gap: 10px; align-items: center; }
 
