@@ -35,7 +35,7 @@ data/               运行时数据（json + uploads），不入库
 
 ## 数据与代码隔离
 
-`data/` 与 `static/uploads/` 是运行时数据，已被 `.gitignore` 排除，线上版本也放在代码目录之外。更新代码不会触碰数据。
+`data/`（含 `data/uploads/`）是唯一的运行时数据目录，已被 `.gitignore` 排除；线上通过 `DATA_DIR` 指向代码目录之外的位置。更新代码不会触碰数据。
 
 ## 文档
 

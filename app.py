@@ -10,18 +10,24 @@ from functools import wraps
 from pathlib import Path
 
 from flask import (Flask, Response, abort, flash, g, jsonify, redirect,
-                   render_template, request, session, url_for)
+                   render_template, request, send_from_directory, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = Path(os.environ.get("DATA_DIR", BASE_DIR / "data"))
 DATA_KEYS = ("users", "projects", "deployments", "messages", "settings")
 LEGACY_DB_PATH = BASE_DIR / "database.json"
-UPLOAD_DIR = BASE_DIR / "static" / "uploads"
+UPLOAD_DIR = DATA_DIR / "uploads"
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "showcase-dev-secret-change-in-production")
 app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
+
+
+@app.route("/static/uploads/<path:filename>")
+def uploaded_file(filename):
+    # 线上由 nginx 直接 alias 到数据目录，这里是本机开发时的兜底
+    return send_from_directory(UPLOAD_DIR, filename)
 
 _db_lock = threading.RLock()
 SLUG_RE = re.compile(r"^[a-z0-9-]{3,20}$")

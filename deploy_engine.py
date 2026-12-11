@@ -16,7 +16,7 @@ import urllib.request
 from datetime import datetime
 
 APP_ROOT = pathlib.Path(os.environ.get("SHOWCASE_ROOT", "/var/www/showcase"))
-DATA_DIR = APP_ROOT / "data"
+DATA_DIR = pathlib.Path(os.environ.get("DATA_DIR", APP_ROOT / "data"))
 APPS_ROOT = pathlib.Path(os.environ.get("SHOWCASE_APPS", "/srv/showcase-apps"))
 DOMAIN = os.environ.get("SHOWCASE_DOMAIN", "culiubj.cn")
 PYTHON = os.environ.get("SHOWCASE_PYTHON", "/usr/bin/python3")
