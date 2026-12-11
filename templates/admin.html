@@ -110,6 +110,20 @@
     </div>
 
     <div class="panel">
+      <h3 class="panel-title">{{ t('admin.new_user') }}</h3>
+      <form class="inline-form" method="post" action="{{ url_for('admin_create_user') }}">
+        <input type="text" name="username" placeholder="{{ t('admin.username') }}" required>
+        <input type="text" name="password" placeholder="{{ t('admin.password') }}" required>
+        <input type="text" name="nickname" placeholder="{{ t('admin.nickname') }}（{{ t('admin.nickname_hint') }}）" maxlength="20">
+        <select name="role">
+          <option value="dev">dev</option>
+          <option value="admin">admin</option>
+        </select>
+        <button class="btn btn-primary" type="submit">{{ t('admin.create') }}</button>
+      </form>
+    </div>
+
+    <div class="panel">
       <table class="table">
         <thead>
           <tr><th>{{ t('admin.nickname') }}</th><th>{{ t('admin.username') }}</th><th>{{ t('admin.role') }}</th><th>{{ t('dev.status') }}</th><th>{{ t('admin.updated') }}</th><th>{{ t('admin.actions') }}</th></tr>
@@ -141,20 +155,6 @@
         </tbody>
       </table>
       <p class="admin-note">{{ t('admin.reset_hint') }}</p>
-    </div>
-
-    <div class="panel">
-      <h3 class="panel-title">{{ t('admin.new_user') }}</h3>
-      <form class="inline-form" method="post" action="{{ url_for('admin_create_user') }}">
-        <input type="text" name="username" placeholder="{{ t('admin.username') }}" required>
-        <input type="text" name="password" placeholder="{{ t('admin.password') }}" required>
-        <input type="text" name="nickname" placeholder="{{ t('admin.nickname') }}（{{ t('admin.nickname_hint') }}）" maxlength="20">
-        <select name="role">
-          <option value="dev">dev</option>
-          <option value="admin">admin</option>
-        </select>
-        <button class="btn btn-primary" type="submit">{{ t('admin.create') }}</button>
-      </form>
     </div>
 
     {% elif tab == 'featured' %}
