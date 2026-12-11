@@ -29,7 +29,7 @@ deploy_engine.py    学生项目的部署执行器
 deploy_worker.py    轮询部署队列的 worker（线上以 root 运行）
 templates/          页面模板
 static/             app.js、style.css
-docs/DEPLOY.md      学生项目需要遵守的部署规范
+docs/DEPLOY.md      本门户自身的部署说明（数据隔离、备份、上线）
 data/               运行时数据（json + uploads），不入库
 ```
 
@@ -40,4 +40,4 @@ data/               运行时数据（json + uploads），不入库
 ## 文档
 
 - [REQUIREMENTS.md](REQUIREMENTS.md)：需求与当前实现的基线
-- [docs/DEPLOY.md](docs/DEPLOY.md)：学生项目部署规范
+- [docs/DEPLOY.md](docs/DEPLOY.md)：本门户自身的部署说明（数据隔离、备份、上线、回滚）
