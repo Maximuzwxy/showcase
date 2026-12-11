@@ -10,6 +10,7 @@ import pathlib
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -352,11 +353,15 @@ def execute(dep, project):
     errlog = pathlib.Path(f"/tmp/showcase-smoke-{slug}.log")
     for path in (pidfile, errlog):
         path.unlink(missing_ok=True)
+    # 冒烟用临时数据目录：应用启动时写数据不会落到线上 DATA_DIR
+    smoke_data = pathlib.Path(tempfile.mkdtemp(prefix=f"showcase-smoke-{slug}-"))
+    run(["chown", "-R", f"{user}:{user}", str(smoke_data)])
+    os.chmod(smoke_data, 0o750)
     ok, out = run([str(venv / "bin" / "gunicorn"), "--chdir", str(release),
                    "--bind", f"127.0.0.1:{port}", "--daemon",
                    "--pid", str(pidfile), "--error-logfile", str(errlog),
                    "--capture-output", "app:app"], timeout=60, user=user, cwd="/tmp",
-                  env={"DATA_DIR": str(data_dir), "PORT": str(port)})
+                  env={"DATA_DIR": str(smoke_data), "PORT": str(port)})
     healthy = ok and wait_health(port)
     if pidfile.exists():
         try:
@@ -364,6 +369,7 @@ def execute(dep, project):
         except (ValueError, ProcessLookupError):
             pass
         pidfile.unlink(missing_ok=True)
+    shutil.rmtree(smoke_data, ignore_errors=True)
     if not healthy:
         detail = errlog.read_text()[-800:] if errlog.exists() else out
         errlog.unlink(missing_ok=True)

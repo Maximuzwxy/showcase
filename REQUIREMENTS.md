@@ -134,6 +134,7 @@ settings.json     站点级配置
 5. 仅 Python 3.12；单 worker 8 threads，内存上限 512M；仓库内 `.sh` 不执行
 6. slug 规则 `^[a-z0-9-]{3,20}$`，保留字（www/api/admin/mail/demo/daniel/solar/social/static/login）不可用
 7. 部署步骤：preflight → clone → install → smoke → nginx → tls → switch；切换后启动失败会自动回滚
+8. 数据一律用 JSON 文件存储（`DATA_DIR` 下），平台不提供数据库服务；禁止 SQLite / MySQL / Postgres 及相应驱动
 
 ### 7.1 两段检查的分工
 
