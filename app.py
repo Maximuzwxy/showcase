@@ -5,12 +5,14 @@ import re
 import threading
 import time
 import uuid
+import zipfile
 from datetime import datetime
 from functools import wraps
 from pathlib import Path
 
 from flask import (Flask, Response, abort, flash, g, jsonify, redirect,
-                   render_template, request, send_from_directory, session, url_for)
+                   render_template, request, send_file, send_from_directory,
+                   session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -18,6 +20,7 @@ DATA_DIR = Path(os.environ.get("DATA_DIR", BASE_DIR / "data"))
 DATA_KEYS = ("users", "projects", "deployments", "messages", "settings")
 LEGACY_DB_PATH = BASE_DIR / "database.json"
 UPLOAD_DIR = DATA_DIR / "uploads"
+KIT_ZIP = DATA_DIR / "deploy-kit.zip"
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "showcase-dev-secret-change-in-production")
@@ -167,6 +170,8 @@ I18N = {
         "status.failed": "部署失败",
         "status.offline": "已下架",
         "deploy.title": "部署流程",
+        "deploy.kit_hint": "项目需符合部署规范。下载部署包，内含规范说明、自检脚本和最小示例。",
+        "deploy.kit_download": "下载部署包",
         "deploy.preflight": "校验仓库与规范",
         "deploy.clone": "拉取代码",
         "deploy.install": "安装依赖",
@@ -411,6 +416,8 @@ I18N = {
         "status.failed": "Failed",
         "status.offline": "Offline",
         "deploy.title": "Deployment",
+        "deploy.kit_hint": "The project must follow the deploy spec. The bundle includes the spec, a checker script and a minimal starter.",
+        "deploy.kit_download": "Download deploy kit",
         "deploy.preflight": "Validate repo and spec",
         "deploy.clone": "Clone repository",
         "deploy.install": "Install dependencies",
@@ -967,6 +974,14 @@ def dev_new_project():
     return render_template("dev_new_project.html")
 
 
+@app.get("/dev/deploy-kit.zip")
+@role_required("dev", "admin")
+def deploy_kit_download():
+    if not KIT_ZIP.exists():
+        build_deploy_kit()
+    return send_file(KIT_ZIP, as_attachment=True, download_name="deploy-kit.zip")
+
+
 @app.route("/dev/projects/<pid>")
 @role_required("dev", "admin")
 def dev_project(pid):
@@ -1345,6 +1360,19 @@ def admin_featured_clear(slot):
 
 
 # ---------- helpers ----------
+def build_deploy_kit():
+    """把部署规范与适配包打包到数据目录，供新建项目页下载"""
+    kit = BASE_DIR / "deploy-kit"
+    entries = [(kit / "DEPLOY-KIT.md", "DEPLOY-KIT.md"),
+               (kit / "check.py", "check.py")]
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(KIT_ZIP, "w", zipfile.ZIP_DEFLATED) as archive:
+        for path, arcname in entries:
+            if path.is_file():
+                archive.write(path, arcname)
+    return KIT_ZIP
+
+
 def save_cover(file_storage):
     if not file_storage or not file_storage.filename:
         return None
@@ -1386,6 +1414,7 @@ def not_found(_):
 
 
 seed_db()
+build_deploy_kit()
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=True, use_reloader=False)

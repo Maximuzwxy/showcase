@@ -5,8 +5,6 @@
 {% block content %}
 <main class="wrap">
 
-  <a class="back-link" href="{{ url_for('dev_projects') }}">← {{ t('dev.title') }}</a>
-
   <div class="page-head">
     <h1>{{ t('dev.new') }}</h1>
     <p class="page-sub">{{ t('dev.new_hint') }}</p>
@@ -71,6 +69,8 @@ requirements.txt
 templates/
 static/
 data/</pre>
+      <p class="kit-note">{{ t('deploy.kit_hint') }}</p>
+      <a class="btn btn-primary kit-download" href="{{ url_for('deploy_kit_download') }}">{{ t('deploy.kit_download') }}</a>
     </aside>
   </div>
 

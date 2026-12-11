@@ -834,6 +834,9 @@ html[data-theme="brutal"] .msg-input { border: 2px solid var(--line); border-rad
   color: var(--muted);
 }
 
+.kit-note { margin: 16px 0 0; line-height: 1.8; }
+.kit-download { margin-top: 12px; }
+
 /* ---------- lists / tables ---------- */
 .rows { display: flex; flex-direction: column; }
 .row-card { display: flex; align-items: center; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--line); }
